@@ -1,5 +1,6 @@
 import streamlit as st
-import requests
+import requests 
+import streamlit.components.v1 as components
 import time
 
 st.set_page_config(page_title="L.E.X.X", page_icon="⚡", layout="centered")
@@ -78,6 +79,14 @@ if prompt:
         reply = "Blue received. Safe, cannot talk."
     elif prompt.strip() == "/safe red":
         reply = "Red received. Need help. Contact trusted person or emergency services if in danger."
+    elif prompt.lower().startswith("/image"):
+        img_prompt = prompt[6:].strip() or "futuristic AI HUD"
+        url = "https://image.pollinations.ai/prompt/" + requests.utils.quote(img_prompt) + "?width=1024&height=1024&nologo=true"
+        st.image(url, caption=img_prompt)
+        reply = "Generated, boss. Don't say I never spoil you."
+    elif prompt.lower().startswith("/globe"):
+        components.html('<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{lat:-29.85,lng:31.02}]).pointColor(()=>"cyan").pointAltitude(0.1).width(350).height(450)</script>', height=470)
+        reply = "Earth, boss. Spin it. Cyan dot is Durban, home base."
     else:
         with st.spinner("Scanning... cross-referencing..."):
             reply = ask_lexx(prompt)
