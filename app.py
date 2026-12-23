@@ -98,8 +98,10 @@ if prompt:
         for k, v in cities.items():
             if k in prompt.lower():
                 name, lat, lng = k.title(), v[0], v[1]
-        components.html(f'<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>const g=Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{{lat:{lat},lng:{lng}}}]).pointColor(()=>"cyan").pointAltitude(0.08).pointRadius(0.6).ringsData([{{lat:{lat},lng:{lng}}}]).ringColor(()=>"cyan").ringMaxRadius(6).ringPropagationSpeed(2).ringRepeatPeriod(900).width(350).height(450);g.pointOfView({{lat:{lat},lng:{lng},altitude:1.6}},1500)</script>', height=470)
-        reply = f"Triangulating {name}, boss. Lat {lat}, Lng {lng}. Signal locked, rings pulsing."
+        import math
+        dist = int(6371 * math.acos(min(1, math.sin(math.radians(-29.85)) * math.sin(math.radians(lat)) + math.cos(math.radians(-29.85)) * math.cos(math.radians(lat)) * math.cos(math.radians(lng - 31.02)))))
+        components.html(f'<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>const g=Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{{lat:-29.85,lng:31.02}},{{lat:{lat},lng:{lng}}}]).pointColor(()=>"cyan").pointAltitude(0.08).ringsData([{{lat:{lat},lng:{lng}}}]).ringColor(()=>"cyan").ringMaxRadius(6).ringPropagationSpeed(2).ringRepeatPeriod(900).arcsData([{{startLat:-29.85,startLng:31.02,endLat:{lat},endLng:{lng}}}]).arcColor(()=>"cyan").arcDashLength(0.4).arcDashGap(0.2).arcDashAnimateTime(1500).width(350).height(450);g.pointOfView({{lat:{lat},lng:{lng},altitude:1.8}},1500)</script>', height=470)
+        reply = f"Triangulating {name}, boss. {dist} km from Durban. Lat {lat}, Lng {lng}. Arc locked." if "triangulat" in prompt.lower() else f"Pulling up 3D map of {name}, boss. {dist} km from Durban. Arc shows route home."
     else:
         with st.spinner("Scanning... cross-referencing..."):
             reply = ask_lexx(prompt)
