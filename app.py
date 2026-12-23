@@ -58,7 +58,7 @@ def ask_lexx(question):
         "temperature": 0.3
     }
     res = requests.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers, timeout=30)
-        data = res.json()
+    data = res.json()
     if "choices" not in data:
         return f"LEXX brain error: {data}"
     return data["choices"][0]["message"]["content"]
