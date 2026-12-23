@@ -64,6 +64,21 @@ def ask_lexx(question):
         return f"LEXX brain error: {data}"
     return data["choices"][0]["message"]["content"]
 
+def find_place(text):
+    q = text.lower()
+    for w in ["lexx","triangulate","pull up a 3d map of","3d map of","map of","fly a drone through","fly a drone over","drone through","drone over","locate","show me","please"]:
+        q = q.replace(w, "")
+    q = q.strip(" .") or "durban"
+    import urllib.request, urllib.parse, json
+    url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + urllib.parse.quote(q)
+    req = urllib.request.Request(url, headers={"User-Agent": "LEXX/1.0"})
+    try:
+        data = json.load(urllib.request.urlopen(req, timeout=6))
+        if data:
+            return data[0]["display_name"].split(",")[0], float(data[0]["lat"]), float(data[0]["lon"])
+    except Exception:
+        pass
+    return q.title(), -29.85, 31.02
 prompt = st.chat_input("Talk to LEXX...")
 if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -85,19 +100,11 @@ if prompt:
         st.image(url, caption=img_prompt)
         reply = "Generated, boss. Don't say I never spoil you."
     elif any(w in prompt.lower() for w in ["drone","fly through","fly over","street map","zoom into","drive through"]):
-        cities = {"durban": (-29.85, 31.02), "joburg": (-26.20, 28.05), "cape town": (-33.92, 18.42), "london": (51.51, -0.13), "new york": (40.71, -74.01)}
-        name, lat, lng = "Durban", -29.85, 31.02
-        for k, v in cities.items():
-            if k in prompt.lower():
-                name, lat, lng = k.title(), v[0], v[1]
+        name, lat, lng = find_place(prompt)
         components.html(f'<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"><script src="https://unpkg.com/leaflet/dist/leaflet.js"></script><div id="m" style="width:350px;height:450px"></div><script>const m=L.map("m").setView([{lat},{lng}],12);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}").addTo(m);L.circleMarker([{lat},{lng}],{{color:"cyan",radius:10}}).addTo(m);setTimeout(()=>m.flyTo([{lat},{lng}],16,{{duration:5}}),800)</script>', height=470)
         reply = f"Drone mode, boss. Flying into {name}. Drag to look around, pinch to zoom streets."
     elif any(w in prompt.lower() for w in ["/globe","3d map","globe","map of","pull up earth","show me earth","triangulate","locate"]):
-        cities = {"durban": (-29.85, 31.02), "joburg": (-26.20, 28.05), "johannesburg": (-26.20, 28.05), "cape town": (-33.92, 18.42), "pretoria": (-25.75, 28.19), "london": (51.51, -0.13), "new york": (40.71, -74.01), "tokyo": (35.68, 139.69)}
-        name, lat, lng = "Durban", -29.85, 31.02
-        for k, v in cities.items():
-            if k in prompt.lower():
-                name, lat, lng = k.title(), v[0], v[1]
+        name, lat, lng = find_place(prompt)
         import math
         dist = int(6371 * math.acos(min(1, math.sin(math.radians(-29.85)) * math.sin(math.radians(lat)) + math.cos(math.radians(-29.85)) * math.cos(math.radians(lat)) * math.cos(math.radians(lng - 31.02)))))
         components.html(f'<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>const g=Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{{lat:-29.85,lng:31.02}},{{lat:{lat},lng:{lng}}}]).pointColor(()=>"cyan").pointAltitude(0.08).ringsData([{{lat:{lat},lng:{lng}}}]).ringColor(()=>"cyan").ringMaxRadius(6).ringPropagationSpeed(2).ringRepeatPeriod(900).arcsData([{{startLat:-29.85,startLng:31.02,endLat:{lat},endLng:{lng}}}]).arcColor(()=>"cyan").arcDashLength(0.4).arcDashGap(0.2).arcDashAnimateTime(1500).width(350).height(450);g.pointOfView({{lat:{lat},lng:{lng},altitude:1.8}},1500)</script>', height=470)
