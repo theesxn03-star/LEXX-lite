@@ -84,6 +84,14 @@ if prompt:
         url = "https://image.pollinations.ai/prompt/" + requests.utils.quote(img_prompt) + "?width=1024&height=1024&nologo=true"
         st.image(url, caption=img_prompt)
         reply = "Generated, boss. Don't say I never spoil you."
+    elif any(w in prompt.lower() for w in ["drone","fly through","fly over","street map","zoom into","drive through"]):
+        cities = {"durban": (-29.85, 31.02), "joburg": (-26.20, 28.05), "cape town": (-33.92, 18.42), "london": (51.51, -0.13), "new york": (40.71, -74.01)}
+        name, lat, lng = "Durban", -29.85, 31.02
+        for k, v in cities.items():
+            if k in prompt.lower():
+                name, lat, lng = k.title(), v[0], v[1]
+        components.html(f'<link href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script><div id="m" style="width:350px;height:450px"></div><script>const m=new maplibregl.Map({{container:"m",style:"https://tiles.openfreemap.org/styles/liberty",center:[{lng},{lat}],zoom:13,pitch:65,bearing:-25}});m.on("load",()=>{{m.flyTo({{center:[{lng},{lat}],zoom:16,pitch:70,bearing:40,duration:6000}});new maplibregl.Marker({{color:"cyan"}}).setLngLat([{lng},{lat}]).addTo(m)}})</script>', height=470)
+        reply = f"Drone mode, boss. Flying into {name}. Drag to look around, pinch to zoom streets."
     elif any(w in prompt.lower() for w in ["/globe","3d map","globe","map of","pull up earth","show me earth","triangulate","locate"]):
         cities = {"durban": (-29.85, 31.02), "joburg": (-26.20, 28.05), "johannesburg": (-26.20, 28.05), "cape town": (-33.92, 18.42), "pretoria": (-25.75, 28.19), "london": (51.51, -0.13), "new york": (40.71, -74.01), "tokyo": (35.68, 139.69)}
         name, lat, lng = "Durban", -29.85, 31.02
