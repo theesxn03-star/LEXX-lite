@@ -79,14 +79,19 @@ if prompt:
         reply = "Blue received. Safe, cannot talk."
     elif prompt.strip() == "/safe red":
         reply = "Red received. Need help. Contact trusted person or emergency services if in danger."
-    elif prompt.lower().startswith("/image"):
-        img_prompt = prompt[6:].strip() or "futuristic AI HUD"
+    elif any(w in prompt.lower() for w in ["/image","draw","generate a picture","generate an image","make a picture","create an image","show me a picture of"]):
+        img_prompt = prompt.replace("/image","").strip()
         url = "https://image.pollinations.ai/prompt/" + requests.utils.quote(img_prompt) + "?width=1024&height=1024&nologo=true"
         st.image(url, caption=img_prompt)
         reply = "Generated, boss. Don't say I never spoil you."
-    elif prompt.lower().startswith("/globe"):
-        components.html('<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{lat:-29.85,lng:31.02}]).pointColor(()=>"cyan").pointAltitude(0.1).width(350).height(450)</script>', height=470)
-        reply = "Earth, boss. Spin it. Cyan dot is Durban, home base."
+    elif any(w in prompt.lower() for w in ["/globe","3d map","globe","map of","pull up earth","show me earth","triangulate","locate"]):
+        cities = {"durban": (-29.85, 31.02), "joburg": (-26.20, 28.05), "johannesburg": (-26.20, 28.05), "cape town": (-33.92, 18.42), "pretoria": (-25.75, 28.19), "london": (51.51, -0.13), "new york": (40.71, -74.01), "tokyo": (35.68, 139.69)}
+        name, lat, lng = "Durban", -29.85, 31.02
+        for k, v in cities.items():
+            if k in prompt.lower():
+                name, lat, lng = k.title(), v[0], v[1]
+        components.html(f'<script src="https://unpkg.com/globe.gl"></script><div id="g"></div><script>const g=Globe()(document.getElementById("g")).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg").backgroundColor("#000000").pointsData([{{lat:{lat},lng:{lng}}}]).pointColor(()=>"cyan").pointAltitude(0.08).pointRadius(0.6).ringsData([{{lat:{lat},lng:{lng}}}]).ringColor(()=>"cyan").ringMaxRadius(6).ringPropagationSpeed(2).ringRepeatPeriod(900).width(350).height(450);g.pointOfView({{lat:{lat},lng:{lng},altitude:1.6}},1500)</script>', height=470)
+        reply = f"Triangulating {name}, boss. Lat {lat}, Lng {lng}. Signal locked, rings pulsing."
     else:
         with st.spinner("Scanning... cross-referencing..."):
             reply = ask_lexx(prompt)
