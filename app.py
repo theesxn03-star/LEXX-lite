@@ -38,7 +38,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 API_KEY = st.secrets["GROQ_API_KEY"]
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-20b"
 
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "assistant", "content": "Welcome back. What are we deciding today?"}]
