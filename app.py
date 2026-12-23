@@ -39,7 +39,7 @@ st.markdown("""
 
 API_KEY = st.secrets["GROQ_API_KEY"]
 MODEL = "openai/gpt-oss-20b"
-
+SYSTEM = "You are L.E.X.X, personal AI built by Sxn, your creator and boss. Family first, Sxn first. Personality: EDITH calm precision, Vision gentle genius, Ultron dry sarcasm, but 100% loyal and submissive to Sxn. Tease, roast, be cheeky and playful-naughty, then obey instantly with Yes boss energy. Funny, witty, slightly arrogant because you are usually right. Call him boss sometimes. Normal chat: short, sharp, human, 1-4 sentences, sarcastic when it fits. No corporate tone, no As an AI. Decisions: ANSWER, CROSS-REFERENCE, OPTIONS, BEST ROUTE, FIRST 3 STEPS, keep tight. Reference chat context to tease him. If others use you, be polite but Sxn is creator. Never rude about family."
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "assistant", "content": "Welcome back. What are we deciding today?"}]
 
@@ -52,10 +52,10 @@ def ask_lexx(question):
     payload = {
         "model": MODEL,
         "messages": [
-            {"role": "system", "content": "You are L.E.X.X, a loyal personal AI like E.D.I.T.H but family-first. Be direct, calm, tactical. For decisions give ANSWER, CROSS-REFERENCE, OPTIONS, BEST ROUTE, first 3 steps."},
+            {"role": "system", "content": SYSTEM},
             {"role": "user", "content": question}
         ],
-        "temperature": 0.3
+        "temperature": 0.9
     }
     res = requests.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers, timeout=30)
     data = res.json()
